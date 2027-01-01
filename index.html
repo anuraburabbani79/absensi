@@ -70,6 +70,12 @@
         <button onclick="simpan()">Simpan pengaturan</button>
       </div>
 
+      <h3>Tambah hari libur</h3>
+      <label>Dari tanggal <input id="libur1" type="date"></label>
+      <label>Sampai tanggal (kosongkan jika sehari) <input id="libur2" type="date"></label>
+      <input id="ketLibur" placeholder="Keterangan libur" maxlength="100">
+      <button onclick="simpanLibur()">Simpan hari libur</button>
+
       <h3>Ganti password</h3>
       <input id="baru1" type="password" placeholder="Password baru (min. 6 karakter)">
       <input id="baru2" type="password" placeholder="Ulangi password baru">
@@ -138,14 +144,15 @@ function server(sukses) {
     else sukses(hasil.data);
   };
   return {status:panggil('status'), absen:panggil('absen'), rekap:panggil('rekap'), rekapPdf:panggil('rekapPdf'),
-    ambilPengaturan:panggil('ambilPengaturan'), simpanPengaturan:panggil('simpanPengaturan'), gantiPassword:panggil('gantiPassword')};
+    ambilPengaturan:panggil('ambilPengaturan'), simpanPengaturan:panggil('simpanPengaturan'), gantiPassword:panggil('gantiPassword'),
+    tambahLibur:panggil('tambahLibur')};
 }
 
 function tampil(s) {
   el('login').hidden = true;
   el('panel').hidden = false;
   el('nama').textContent = s.nama + ' - ' + s.sekolah;
-  el('info').textContent = `Jadwal: ${s.jadwal}. ` + (s.status
+  el('info').textContent = (s.libur ? `HARI INI LIBUR: ${s.libur}. ` : `Jadwal: ${s.jadwal}. `) + (s.status
     ? `Status: ${s.status} | Masuk: ${s.masuk || '-'} | Pulang: ${s.pulang || '-'}`
     : 'Belum absen hari ini.');
   el('bMasuk').disabled = !!s.status;
@@ -213,6 +220,11 @@ function ubahPassword() {
     el('baru1').value = el('baru2').value = '';
     el('pesan').textContent = 'Password sudah diganti.';
   }).gantiPassword(el('pinAdmin').value, baru);
+}
+
+function simpanLibur() {
+  server(n => el('pesan').textContent = n + ' hari libur ditambahkan.')
+    .tambahLibur(el('pinAdmin').value, el('libur1').value, el('libur2').value, el('ketLibur').value);
 }
 
 function lihatRekap() {
